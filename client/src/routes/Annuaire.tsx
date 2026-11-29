@@ -14,6 +14,9 @@ export function AnnuairePage() {
     const [selectedTech, setSelectedTech] = useState(0)
     const [minLevel, setMinLevel] = useState(1)
 
+    const [search, setSearch] = useState("")
+    const [sortBy, setSortBy] = useState("name") // donc "name" ou "level" ou "update"
+
     const isFiltered = selectedTech !== 0 || minLevel !== 1
 
     // load students (re-runs when the filter changes)
@@ -46,89 +49,130 @@ export function AnnuairePage() {
             .catch(() => setError("Impossible de charger la liste des technologies."))
     }, [])
 
+    // level de l'étudiant pour son techno
+    function levelIn(student: Student, techId: number) {
+      const skill = student.skills.find((s) => s.id_technologie === techId)
+      return skill ? skill.level : 0
+    }
+
+    const sortShow = (students ?? [])
+      .filter((s) => s.nickname.toLowerCase().includes(search.trim().toLowerCase()))
+      .sort((x, y) => {
+        if(sortBy === "level" && selectedTech !== 0)
+          return levelIn(y, selectedTech) - levelIn(x, selectedTech)
+        if(sortBy === "update")
+          return (y.last_update ?? "").localeCompare(x.last_update ?? "")
+      return x.nickname.localeCompare(y.nickname)
+      })
+
     return (
-        <main>
-            <h1>Annuaire</h1>
+      <main>
+        <h1>Annuaire</h1>
 
-            {/* Le filtre se lit comme une phrase */}
-            <p className="filter">
-                Montrer qui maîtrise{" "}
-                <select
-                    aria-label="Technologie"
-                    value={selectedTech}
-                    onChange={(e) => setSelectedTech(Number(e.target.value))}
-                >
-                    <option value={0}>n'importe quelle technologie</option>
-                    {technologies?.map((tech) => (
-                        <option key={tech.id} value={tech.id}>
-                        {tech.name}
-                        </option>
-                    ))}
-                </select>{" "}
-                <span className="nowrap">
-                    au niveau{" "}
-                    <select
-                        aria-label="Niveau minimum"
-                        value={minLevel}
-                        onChange={(e) => setMinLevel(Number(e.target.value))}
-                    >
-                        {[1, 2, 3, 4, 5].map((level) => (
-                            <option key={level} value={level}>
-                            {level}
-                            </option>
-                        ))}
-                    </select>{" "}
-                    ou plus.
-                </span>
+        {/* Le filtre se lit comme une phrase */}
+        <p className="filter">
+          Montrer qui maîtrise{" "}
+          <select
+            aria-label="Technologie"
+            value={selectedTech}
+            onChange={(e) => setSelectedTech(Number(e.target.value))}
+          >
+            <option value={0}>n'importe quelle technologie</option>
+            {technologies?.map((tech) => (
+              <option key={tech.id} value={tech.id}>
+                {tech.name}
+              </option>
+            ))}
+          </select>{" "}
+          <span className="nowrap">
+            au niveau{" "}
+            <select
+              aria-label="Niveau minimum"
+              value={minLevel}
+              onChange={(e) => setMinLevel(Number(e.target.value))}
+            >
+              {[1, 2, 3, 4, 5].map((level) => (
+                <option key={level} value={level}>
+                  {level}
+                </option>
+              ))}
+            </select>{" "}
+            ou plus.
+          </span>
+        </p>
+
+        <div className="toolbar">
+          <input
+            type="search"
+            placeholder="Recherche par pseudo"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <label>
+            Trier par{" "}
+            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+              <option value="name">nom</option>
+              <option value="update">dernière mise à jour</option>
+              {selectedTech !== 0 && <option value="level">niveau</option>}
+            </select>
+          </label>
+        </div>
+
+        {err && <p role="alert">{err}</p>}
+        {students === null && !err && <p className="muted">Chargement…</p>}
+
+        {students?.length === 0 && (
+          <p>
+            {isFiltered
+              ? "Personne ne correspond à ce filtre. Essayez un niveau plus bas ou une autre technologie."
+              : "Aucun étudiant inscrit pour l'instant."}
+          </p>
+        )}
+
+        {
+          students && students.length > 0 && sortShow.length === 0 &&
+          (<p>Aucun pseudo ne contient "{search}".</p>)
+        }
+
+        {students && sortShow.length > 0 && (
+          <>
+            <p className="result-count">
+              {sortShow.length} étudiant{sortShow.length > 1 ? "s" : ""}
             </p>
+            <ul className="student-list">
+              {sortShow.map((student) => (
+                <li key={student.id} className="student-row">
+                  <Link
+                    to={`/etudiants/${student.id}`}
+                    className="student-name"
+                  >
+                    {student.nickname}
+                  </Link>
 
-            {err && <p role="alert">{err}</p>}
-            {students === null && !err && <p className="muted">Chargement…</p>}
-
-            {students?.length === 0 && (
-                <p>
-                    {isFiltered
-                        ? "Personne ne correspond à ce filtre. Essayez un niveau plus bas ou une autre technologie."
-                        : "Aucun étudiant inscrit pour l'instant."}
-                </p>
-            )}
-
-            {students && students.length > 0 && (
-                <>
-                    <p className="result-count">
-                        {students.length} étudiant{students.length > 1 ? "s" : ""}
-                    </p>
-                    <ul className="student-list">
-                        {students.map((student) => (
-                            <li key={student.id} className="student-row">
-                                <Link to={`/etudiants/${student.id}`} className="student-name">
-                                    {student.nickname}
-                                </Link>
-
-                                {student.skills.length === 0 ? (
-                                    <span className="muted">Aucune compétence renseignée</span>
-                                ) : (
-                                    <ul className="skill-chips">
-                                        {student.skills.map((skill) => (
-                                            <li
-                                                key={skill.id_technologie}
-                                                className={
-                                                    skill.id_technologie === selectedTech
-                                                        ? "skill-chip is-match"
-                                                        : "skill-chip"
-                                                }
-                                            >
-                                                {skill.name}
-                                                <LevelMeter level={skill.level} />
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </li>
-                        ))}
+                  {student.skills.length === 0 ? (
+                    <span className="muted">Aucune compétence renseignée</span>
+                  ) : (
+                    <ul className="skill-chips">
+                      {student.skills.map((skill) => (
+                        <li
+                          key={skill.id_technologie}
+                          className={
+                            skill.id_technologie === selectedTech
+                              ? "skill-chip is-match"
+                              : "skill-chip"
+                          }
+                        >
+                          {skill.name}
+                          <LevelMeter level={skill.level} />
+                        </li>
+                      ))}
                     </ul>
-                </>
-            )}
-        </main>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </main>
     )
 }

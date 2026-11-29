@@ -13,6 +13,8 @@ import { MesCompetencesPage } from "./routes/MesCompetences.tsx"
 
 export function App() {
   const [user, setUser] = useState<User | null>(null)
+  const [search, setSearch] = useState("")
+  const [sortBy, setSortBy] = useState("name") // "name" | "update" | "level"
 
   useEffect(() => {
     fetch(apiPath.auth.me)
@@ -42,7 +44,9 @@ export function App() {
     )
   }
 
-  const isAdmin = user.id_role === ROLE.ADMIN || user.id_role === ROLE.SUPER_ADMIN
+  const isAdmin =
+    user.id_role === ROLE.ADMIN || user.id_role === ROLE.SUPER_ADMIN
+
 
   return (
     <>
@@ -82,7 +86,14 @@ export function App() {
         />
         <Route path="/etudiants/:id" element={<FicheEtudiantPage />} />
         <Route path="/mes-competences" element={<MesCompetencesPage />} />
-        <Route path="*" element={<main><p>Page introuvable.</p></main>} />
+        <Route
+          path="*"
+          element={
+            <main>
+              <p>Page introuvable.</p>
+            </main>
+          }
+        />
       </Routes>
     </>
   )
