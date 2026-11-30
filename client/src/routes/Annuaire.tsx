@@ -11,7 +11,7 @@ export function AnnuairePage() {
 
   const [technologies, setTechnologies] = useState<Technologie[] | null>(null)
   const [selectedTech, setSelectedTech] = useState(0)
-  const [minLevel, setMinLevel] = useState(1)
+  const [minLevel, setMinLevel] = useState(0) // à changer pour 1, afin de ne pas voir des comptes vides
 
   const isFiltered = selectedTech !== 0 || minLevel !== 1
 
@@ -21,7 +21,7 @@ export function AnnuairePage() {
   // load students (re-runs when the filter changes)
   useEffect(() => {
     const params = new URLSearchParams() // prend params depuis l'url et vérifie s'il y'a quelques choses de choisi après
-    if (selectedTech !== 0 || minLevel !== 1) {
+    if (selectedTech !== 0 || minLevel !== 0) {
       params.set("tech", String(selectedTech))
       params.set("minLevel", String(minLevel))
     }
@@ -74,6 +74,13 @@ export function AnnuairePage() {
       return x.nickname.localeCompare(y.nickname)
     })
 
+    function resetFiltres() {
+      setSelectedTech(0)
+      setMinLevel(0)
+      setSortBy("name")
+      setSearch("")
+    }
+
   return (
     <main>
       <h1>Annuaire</h1>
@@ -125,6 +132,11 @@ export function AnnuairePage() {
             {selectedTech !== 0 && <option value="level">niveau</option>}
           </select>
         </label>
+        <button
+          onClick={resetFiltres}
+        >
+          Reset filtres
+        </button>
       </div>
 
       {err && <p role="alert">{err}</p>}
