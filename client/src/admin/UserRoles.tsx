@@ -33,7 +33,7 @@ export function UserRoles() {
       const res = await fetch(apiPath.admin.userRole(user.id), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id_role: role }),
+        body: JSON.stringify({ id_role: role })
       })
       if (!res.ok) throw new Error()
 
@@ -41,7 +41,7 @@ export function UserRoles() {
       setUsers(
         (current) =>
           current?.map((item) => (item.id === updated.id ? updated : item)) ??
-          null,
+          null
       )
     } catch {
       setError("Impossible de modifier le rôle.")

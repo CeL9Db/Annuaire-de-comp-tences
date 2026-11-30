@@ -4,10 +4,11 @@ import { apiPath } from "../../../shared/apiPaths"
 import type { Student } from "../../../shared/types"
 import { LevelMeter } from "../components/LevelMeter"
 
-export function FicheEtudiantPage() {
+export function FicheEtudiantPage({isAdmin}: {isAdmin: boolean}) {
   const { id } = useParams()
   const [student, setStudent] = useState<Student | null>(null)
   const [err, setError] = useState("")
+  const [adminMsg, setAdminMsg] = useState("")
 
   useEffect(() => {
     if (!id) return
@@ -36,9 +37,27 @@ export function FicheEtudiantPage() {
   // les compétences les plus fortes en premier
   const skills = [...student.skills].sort((a, b) => b.level - a.level)
 
+  async function disconnect() {
+    if(!id) return
+
+    try {
+      const res = await fetch(apiPath.admin.sessions(id), {
+        method: "DELETE",
+      })
+
+      if (!res.ok) throw new Error()
+
+      setAdminMsg("L'utilisateur est déconnecté avec succès.")
+    } catch {
+      setAdminMsg("Impossible de déconnecter cet utilisateur.")
+    }
+  }
+
   return (
     <main>
-      <Link to="/" className="back-link">Retour à l'annuaire</Link>
+      <Link to="/" className="back-link">
+        Retour à l'annuaire
+      </Link>
       <h1>{student.nickname}</h1>
 
       <p className="profile-updated">
@@ -60,6 +79,14 @@ export function FicheEtudiantPage() {
           ))}
         </ul>
       )}
+      {isAdmin ? (
+        <p>
+          <button onClick={disconnect}>Déconnecter</button>
+        </p>
+      ) : (
+        <p>Have a good day</p>
+      )}
+      {adminMsg && <p role="status">{adminMsg}</p>}
     </main>
   )
 }

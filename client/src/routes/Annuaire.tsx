@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
 import { apiPath } from "../../../shared/apiPaths"
 import type { Student, Technologie } from "../../../shared/types"
-import { Link } from "react-router-dom"
-import { LevelMeter } from "../components/LevelMeter"
+import { StudentRow } from "../components/StudentRow.tsx"
+import { ToolBar } from "../components/ToolBar.tsx"
 
 export function AnnuairePage() {
   // get entities
@@ -117,27 +117,7 @@ export function AnnuairePage() {
         </span>
       </p>
 
-      <div className="toolbar">
-        <input
-          type="search"
-          placeholder="Recherche par nickname"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <label>
-          Trier par{" "}
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-            <option value="name">nom</option>
-            <option value="update">dernière mise à jour</option>
-            {selectedTech !== 0 && <option value="level">niveau</option>}
-          </select>
-        </label>
-        <button
-          onClick={resetFiltres}
-        >
-          Reset filtres
-        </button>
-      </div>
+      <ToolBar sortBy={sortBy} setSortBy={setSortBy} selectedTech={selectedTech} onResetFiltres={resetFiltres} search={search} setSearch={setSearch}/>
 
       {err && <p role="alert">{err}</p>}
       {students === null && !err && <p className="muted">Chargement…</p>}
@@ -161,31 +141,7 @@ export function AnnuairePage() {
           </p>
           <ul className="student-list">
             {sortShown.map((student) => (
-              <li key={student.id} className="student-row">
-                <Link to={`/etudiants/${student.id}`} className="student-name">
-                  {student.nickname}
-                </Link>
-
-                {student.skills.length === 0 ? (
-                  <span className="muted">Aucune compétence renseignée</span>
-                ) : (
-                  <ul className="skill-chips">
-                    {student.skills.map((skill) => (
-                      <li
-                        key={skill.id_technologie}
-                        className={
-                          skill.id_technologie === selectedTech
-                            ? "skill-chip is-match"
-                            : "skill-chip"
-                        }
-                      >
-                        {skill.name}
-                        <LevelMeter level={skill.level} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
+              <StudentRow key={student.id} student={student} selectedTech={selectedTech}/>
             ))}
           </ul>
         </>
