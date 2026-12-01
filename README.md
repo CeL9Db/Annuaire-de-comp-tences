@@ -83,4 +83,65 @@ y ouvrir `/` affiche `Cannot GET /`, c'est normal.
 | `npm run dev` | serveur + client en mode développement |
 | `npm test` | tests du serveur |
 | `npm run test:sheets` | vérifie l'accès au Google Sheet (affiche les tables) |
-|
+| `npm run -w server bot:deploy` | enregistre les commandes du bot Discord |
+| `npm run -w server bot` | démarre le bot Discord |
+
+## Configuration
+
+Copier `.env.example` en `.env` et le remplir. Pour le Google Sheet :
+`SHEET_ID` (la partie entre `/d/` et `/edit` dans le lien) et
+`GOOGLE_KEY_FILE` (clé JSON du compte de service, chemin depuis la racine du
+projet). Partager la table avec le `client_email` de la clé en éditeur.
+
+Le Google Sheet a un onglet par table : `user`, `role`, `technologie`,
+`skill`, `session`. Colonnes et types : `shared/types.ts`.
+
+- Un étudiant a un seul niveau par technologie : mettre à jour la ligne
+  existante au lieu d'en ajouter une.
+- Saisir les IDs Discord au format **Texte brut**, sinon Sheets les arrondit.
+- Fuseau de la table : **UTC** (1 h de moins que Paris en hiver, 2 h en été).
+
+Vérifier l'accès : `npm run test:sheets` affiche les cinq tables.
+
+## Bot Discord
+
+Le bot tourne dans un processus à part du site ; il lit et écrit le même
+Google Sheet. Un seul membre du groupe le lance à la fois (un token = une
+connexion).
+
+### Configuration
+
+Dans `.env` :
+
+| Variable            | Valeur                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| `DISCORD_BOT_TOKEN` | Developer Portal → l'application → **Bot** → _Reset Token_                                     |
+| `DISCORD_GUILD_ID`  | ID du serveur de test (Discord → Mode développeur → clic droit sur le serveur → _Copier l'ID_) |
+| `BOT_PREFIX`        | Trigramme du groupe (`abc` → `/abc-skills`). Vide : `/skills`                                  |
+
+`DISCORD_CLIENT_ID` est celui de la connexion OAuth2 (même application).
+
+Inviter le bot : Developer Portal → **OAuth2 → URL Generator**, scopes `bot`
+et `applications.commands`, puis ouvrir l'URL et choisir le serveur.
+
+```sh
+npm run -w server bot:deploy   # enregistre les commandes (à relancer après les avoir modifiées)
+npm run -w server bot          # démarre le bot
+```
+
+### Commandes
+
+Avec un préfixe, chaque commande devient `/<trigramme>-skills`, `/<trigramme>-set`.
+
+| Commande          | Paramètres                                                              | Effet                                                                       |
+| ----------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `/skills student` | `student` (obligatoire, autocomplété) : étudiant inscrit                | Compétences de l'étudiant et date de dernière mise à jour                   |
+| `/skills tech`    | `technology` (obligatoire, autocomplété), `min_level` (1-5, facultatif) | Étudiants qui maîtrisent la technologie, au niveau minimal donné            |
+| `/set`            | `technology` (obligatoire, autocomplété), `level` (1-5, obligatoire)    | Définit son propre niveau dans la technologie (réponse visible de soi seul) |
+
+### Session
+
+`/set` exige une session valide en base : se connecter d'abord sur le site.
+Si le token a expiré ou a été invalidé par un administrateur, le bot refuse
+la commande et renvoie le lien de connexion. Les commandes de consultation
+sont publiques.
