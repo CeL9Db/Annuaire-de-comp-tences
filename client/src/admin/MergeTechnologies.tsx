@@ -16,18 +16,16 @@ export function MergeTechnologies({
   return (
     <section>
       <h2>Fusionner deux technologies</h2>
-      <p>
-        <label>
-          Technologie à conserver{" "}
+      <div className="toolbar">
+        <label className="field">
+          Technologie à conserver
           <select value={keepId} onChange={(e) => setKeepId(e.target.value)}>
             <option value="">Choisir</option>
             {options}
           </select>
         </label>
-      </p>
-      <p>
-        <label>
-          Doublon à supprimer{" "}
+        <label className="field">
+          Doublon à supprimer
           <select
             value={duplicateId}
             onChange={(e) => setDuplicateId(e.target.value)}
@@ -36,7 +34,7 @@ export function MergeTechnologies({
             {options}
           </select>
         </label>
-      </p>
+      </div>
       {keepId && duplicateId && (
         <p>
           {keepId === duplicateId

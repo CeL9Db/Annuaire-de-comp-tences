@@ -56,15 +56,15 @@ export function TechnologyList({ technologies, onSaved }: Props) {
   return (
     <section>
       <h2>Technologies</h2>
-      <ul>
+      <ul className="rows">
         {technologies.map((tech) => (
           <li key={tech.id}>{tech.name}</li>
         ))}
       </ul>
 
       <form onSubmit={saveTechnology}>
-        <label>
-          Technologie{" "}
+        <label className="field">
+          Technologie
           <select
             value={selectedId}
             onChange={(event) => selectTechnology(event.target.value)}
@@ -77,16 +77,16 @@ export function TechnologyList({ technologies, onSaved }: Props) {
               </option>
             ))}
           </select>
-        </label>{" "}
-        <label>
-          Nom{" "}
+        </label>
+        <label className="field">
+          Nom
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
             disabled={saving}
             required
           />
-        </label>{" "}
+        </label>
         <button disabled={saving || !name.trim()}>
           {editing ? "Renommer" : "Ajouter"}
         </button>

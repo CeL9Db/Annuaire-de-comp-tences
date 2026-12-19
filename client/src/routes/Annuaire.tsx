@@ -85,25 +85,24 @@ export function AnnuairePage() {
     <main>
       <h1>Annuaire</h1>
 
-      {/* Le filtre se lit comme une phrase */}
-      <p className="filter">
-        Montrer qui maîtrise{" "}
-        <select
-          aria-label="Technologie"
-          value={selectedTech}
-          onChange={(e) => setSelectedTech(Number(e.target.value))}
-        >
-          <option value={0}>n'importe quelle technologie</option>
-          {technologies?.map((tech) => (
-            <option key={tech.id} value={tech.id}>
-              {tech.name}
-            </option>
-          ))}
-        </select>{" "}
-        <span className="nowrap">
-          au niveau{" "}
+      <ToolBar sortBy={sortBy} setSortBy={setSortBy} selectedTech={selectedTech} onResetFiltres={resetFiltres} search={search} setSearch={setSearch}>
+        <label className="field">
+          Technologie
           <select
-            aria-label="Niveau minimum"
+            value={selectedTech}
+            onChange={(e) => setSelectedTech(Number(e.target.value))}
+          >
+            <option value={0}>Toutes</option>
+            {technologies?.map((tech) => (
+              <option key={tech.id} value={tech.id}>
+                {tech.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          Niveau minimum
+          <select
             value={minLevel}
             onChange={(e) => setMinLevel(Number(e.target.value))}
           >
@@ -112,12 +111,9 @@ export function AnnuairePage() {
                 {level}
               </option>
             ))}
-          </select>{" "}
-          ou plus.
-        </span>
-      </p>
-
-      <ToolBar sortBy={sortBy} setSortBy={setSortBy} selectedTech={selectedTech} onResetFiltres={resetFiltres} search={search} setSearch={setSearch}/>
+          </select>
+        </label>
+      </ToolBar>
 
       {err && <p role="alert">{err}</p>}
       {students === null && !err && <p className="muted">Chargement…</p>}
