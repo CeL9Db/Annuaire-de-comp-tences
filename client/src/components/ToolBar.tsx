@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 type Props = {
   sortBy: string
   setSortBy: (value: string) => void
@@ -5,19 +7,24 @@ type Props = {
   onResetFiltres: () => void
   search: string
   setSearch: (value: string) => void
+  children?: ReactNode // filtres affichés entre la recherche et le tri
 }
 
-export function ToolBar({sortBy, setSortBy, selectedTech, onResetFiltres, search, setSearch} : Props) {
+export function ToolBar({sortBy, setSortBy, selectedTech, onResetFiltres, search, setSearch, children} : Props) {
   return (
       <div className="toolbar">
-        <input
-          type="search"
-          placeholder="Recherche par nickname"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <label>
-          Trier par{" "}
+        <label className="field field-search">
+          Rechercher
+          <input
+            type="search"
+            placeholder="Pseudo"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        {children}
+        <label className="field">
+          Trier par
           <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
             <option value="name">nom</option>
             <option value="update">dernière mise à jour</option>
@@ -25,9 +32,10 @@ export function ToolBar({sortBy, setSortBy, selectedTech, onResetFiltres, search
           </select>
         </label>
         <button
+          className="button-quiet"
           onClick={onResetFiltres}
         >
-          Reset filtres
+          Réinitialiser
         </button>
       </div>
     )
