@@ -355,6 +355,11 @@ select {
   max-width: 36rem;
 }
 
+.row-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .rows li {
   display: flex;
   flex-wrap: wrap;
