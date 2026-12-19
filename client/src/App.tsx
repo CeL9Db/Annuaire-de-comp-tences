@@ -81,7 +81,7 @@ export function App() {
           }
         />
         <Route path="/etudiants/:id" element={<FicheEtudiantPage isAdmin={isAdmin} />} />
-        <Route path="/mes-competences" element={<MesCompetencesPage />} />
+        <Route path="/mes-competences" element={<MesCompetencesPage userId={user.id} />} />
         <Route path="*" element={<main><p>Page introuvable.</p></main>} />
       </Routes>
     </>
