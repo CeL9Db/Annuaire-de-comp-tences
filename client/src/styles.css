@@ -192,33 +192,41 @@ select {
   margin: 0 0 1.75rem;
 }
 
-/* ---------- Filtre en phrase ---------- */
+/* ---------- Filtres ---------- */
 
-.filter {
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
-  font-weight: 500;
-  line-height: 1.6;
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
   margin: 0 0 2rem;
 }
 
-.filter select {
-  appearance: none;
-  font: inherit;
-  color: var(--blue);
-  background-color: var(--highlight);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232f3fb5' stroke-width='2'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.35em center;
-  border: 0;
-  border-bottom: 3px solid var(--blue);
-  border-radius: 0;
-  padding: 0 1.4em 0 0.25em;
-  cursor: pointer;
+.field {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.field-search {
+  flex: 1 1 14rem;
+}
+
+.toolbar .button-quiet {
+  height: 2.4rem;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.toolbar .button-quiet:hover {
+  color: var(--text);
+  background: #f5f6f8;
 }
 
 .result-count {
-  color: var(--ink-soft);
+  color: var(--muted);
+  font-size: 0.875rem;
   margin: 0 0 0.5rem;
 }
 
@@ -361,15 +369,4 @@ main form {
     width: 100%;
     justify-content: space-between;
   }
-}
-.nowrap {
-  white-space: nowrap;
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  margin: 0 0 1.5rem;
 }
