@@ -345,7 +345,26 @@ select {
   color: var(--muted);
 }
 
-/* ---------- Admin (styles de base pour les sections existantes) ---------- */
+/* ---------- Admin ---------- */
+
+.rows {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  max-width: 36rem;
+}
+
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 3rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
 
 main section {
   margin-top: 2.5rem;

@@ -56,13 +56,18 @@ export function UserRoles() {
       {error && <p role="alert">{error}</p>}
       {!users && !error && <p>Chargement…</p>}
       {users && (
-        <ul>
+        <ul className="rows">
           {users.map((user) => (
             <li key={user.id}>
-              {user.nickname} — {roleNames[user.id_role] ?? "Rôle inconnu"}{" "}
+              <span>
+                {user.nickname}{" "}
+                <span className="muted">
+                  {roleNames[user.id_role] ?? "Rôle inconnu"}
+                </span>
+              </span>
               {(user.id_role === ROLE.STUDENT ||
                 user.id_role === ROLE.ADMIN) && (
-                <button disabled={saving} onClick={() => changeRole(user)}>
+                <button className="button-quiet" disabled={saving} onClick={() => changeRole(user)}>
                   {user.id_role === ROLE.ADMIN
                     ? "Retirer les droits admin"
                     : "Nommer administrateur"}
