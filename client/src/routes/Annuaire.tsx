@@ -13,7 +13,7 @@ export function AnnuairePage() {
   const [selectedTech, setSelectedTech] = useState(0)
   const [minLevel, setMinLevel] = useState(0) // à changer pour 1, afin de ne pas voir des comptes vides
 
-  const isFiltered = selectedTech !== 0 || minLevel !== 1
+  const isFiltered = selectedTech !== 0 || minLevel !== 0
 
   const [search, setSearch] = useState("")
   const [sortBy, setSortBy] = useState("name") //donc "name" ou "update" ou "level"
@@ -85,7 +85,14 @@ export function AnnuairePage() {
     <main>
       <h1>Annuaire</h1>
 
-      <ToolBar sortBy={sortBy} setSortBy={setSortBy} selectedTech={selectedTech} onResetFiltres={resetFiltres} search={search} setSearch={setSearch}>
+      <ToolBar
+        sortBy={sortBy}
+        setSortBy={setSortBy}
+        selectedTech={selectedTech}
+        onResetFiltres={resetFiltres}
+        search={search}
+        setSearch={setSearch}
+      >
         <label className="field">
           Technologie
           <select
@@ -106,6 +113,7 @@ export function AnnuairePage() {
             value={minLevel}
             onChange={(e) => setMinLevel(Number(e.target.value))}
           >
+            <option value={0}>Tous niveaux</option>
             {[1, 2, 3, 4, 5].map((level) => (
               <option key={level} value={level}>
                 {level}
@@ -137,7 +145,11 @@ export function AnnuairePage() {
           </p>
           <ul className="student-list">
             {sortShown.map((student) => (
-              <StudentRow key={student.id} student={student} selectedTech={selectedTech}/>
+              <StudentRow
+                key={student.id}
+                student={student}
+                selectedTech={selectedTech}
+              />
             ))}
           </ul>
         </>

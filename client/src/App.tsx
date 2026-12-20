@@ -1,48 +1,42 @@
-import { ROLE } from "../../shared/constants.ts"
-import { AdminPage } from "./routes/Admin.tsx"
-
 import { useEffect, useState } from "react"
-import type { User } from "../../shared/types.ts"
-import { apiPath } from "../../shared/apiPaths.ts"
-
 import { Link, Navigate, NavLink, Route, Routes } from "react-router-dom"
 
+import { apiPath } from "../../shared/apiPaths.ts"
+import { ROLE } from "../../shared/constants.ts"
+import type { User } from "../../shared/types.ts"
+
+import { AdminPage } from "./routes/Admin.tsx"
 import { AnnuairePage } from "./routes/Annuaire.tsx"
 import { FicheEtudiantPage } from "./routes/FicheEtudiant.tsx"
 import { MesCompetencesPage } from "./routes/MesCompetences.tsx"
 
 export function App() {
   const [user, setUser] = useState<User | null>(null)
+  const [checkingSession, setCheckingSession] = useState(true)
 
   useEffect(() => {
     fetch(apiPath.auth.me)
       .then((res) => (res.ok ? res.json() : null))
       .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setCheckingSession(false))
   }, [])
 
   async function logout() {
-    await fetch(apiPath.auth.logout, { method: "POST" })
-    setUser(null)
+    const res = await fetch(apiPath.auth.logout, { method: "POST" })
+    if (res.ok) setUser(null)
   }
 
-  if (!user) {
-    return (
-      <main className="login">
-        <h1>Annuaire des compétences</h1>
-        <p>
-          Retrouvez qui maîtrise quelle technologie dans la promo, et tenez vos
-          propres compétences à jour.
-        </p>
-        <div>
-          <a className="button" href={apiPath.auth.login}>
-            Se connecter avec Discord
-          </a>
-        </div>
-      </main>
-    )
-  }
+  const isSuperAdmin = user?.id_role === ROLE.SUPER_ADMIN
+  const isAdmin = user?.id_role === ROLE.ADMIN || isSuperAdmin
 
-  const isAdmin = user.id_role === ROLE.ADMIN || user.id_role === ROLE.SUPER_ADMIN
+  const protectedPageFallback = checkingSession ? (
+    <main>
+      <p>Chargement…</p>
+    </main>
+  ) : (
+    <Navigate to="/" replace />
+  )
 
   return (
     <>
@@ -52,37 +46,83 @@ export function App() {
         </Link>
 
         <nav className="site-nav">
-          {/* NavLink ajoute la classe "active" sur le lien de la page courante */}
           <NavLink to="/" end>
-            Annuaire
+            Accueil
           </NavLink>
-          <NavLink to="/mes-competences">Mes compétences</NavLink>
+          <NavLink to="/annuaire">Annuaire</NavLink>
+          {user && <NavLink to="/mes-competences">Modifier</NavLink>}
           {isAdmin && <NavLink to="/admin">Administration</NavLink>}
         </nav>
 
         <div className="site-user">
-          <span>{user.nickname}</span>
-          <button className="button-quiet" onClick={logout}>
-            Se déconnecter
-          </button>
+          {user ? (
+            <>
+              <span>{user.nickname}</span>
+              <button className="button-quiet" onClick={logout}>
+                Se déconnecter
+              </button>
+            </>
+          ) : (
+            !checkingSession && (
+              <a href={apiPath.auth.login}>Se connecter avec Discord</a>
+            )
+          )}
         </div>
       </header>
 
       <Routes>
-        <Route path="/" element={<AnnuairePage />} />
+        <Route
+          path="/"
+          element={
+            <main>
+              <h1>Annuaire des compétences</h1>
+              <p>
+                Retrouvez les étudiants de votre promotion par technologie et
+                niveau de maîtrise. Connectez-vous avec Discord pour ajouter ou
+                modifier vos propres compétences.
+              </p>
+              <Link to="/annuaire" className="button">
+                Consulter l’annuaire
+              </Link>
+            </main>
+          }
+        />
+
+        <Route path="/annuaire" element={<AnnuairePage />} />
+        <Route
+          path="/etudiants/:id"
+          element={<FicheEtudiantPage isAdmin={isAdmin} />}
+        />
+
+        <Route
+          path="/mes-competences"
+          element={
+            user ? (
+              <MesCompetencesPage userId={user.id} />
+            ) : (
+              protectedPageFallback
+            )
+          }
+        />
         <Route
           path="/admin"
           element={
             isAdmin ? (
-              <AdminPage isSuperAdmin={user.id_role === ROLE.SUPER_ADMIN} />
+              <AdminPage isSuperAdmin={isSuperAdmin} />
             ) : (
-              <Navigate to="/" />
+              protectedPageFallback
             )
           }
         />
-        <Route path="/etudiants/:id" element={<FicheEtudiantPage isAdmin={isAdmin} />} />
-        <Route path="/mes-competences" element={<MesCompetencesPage userId={user.id} />} />
-        <Route path="*" element={<main><p>Page introuvable.</p></main>} />
+
+        <Route
+          path="*"
+          element={
+            <main>
+              <p>Page introuvable.</p>
+            </main>
+          }
+        />
       </Routes>
     </>
   )

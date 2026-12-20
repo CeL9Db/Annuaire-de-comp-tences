@@ -27,7 +27,7 @@ export function FicheEtudiantPage({isAdmin}: {isAdmin: boolean}) {
   if (err) {
     return (
       <main>
-        <Link to="/" className="back-link">Retour à l'annuaire</Link>
+        <Link to="/annuaire" className="back-link">Retour à l'annuaire</Link>
         <p role="alert">{err}</p>
       </main>
     )
@@ -55,7 +55,7 @@ export function FicheEtudiantPage({isAdmin}: {isAdmin: boolean}) {
 
   return (
     <main>
-      <Link to="/" className="back-link">
+      <Link to="/annuaire" className="back-link">
         Retour à l'annuaire
       </Link>
       <h1>{student.nickname}</h1>
@@ -79,12 +79,10 @@ export function FicheEtudiantPage({isAdmin}: {isAdmin: boolean}) {
           ))}
         </ul>
       )}
-      {isAdmin ? (
+      {isAdmin && (
         <p>
           <button onClick={disconnect}>Déconnecter</button>
         </p>
-      ) : (
-        <p>Have a good day</p>
       )}
       {adminMsg && <p role="status">{adminMsg}</p>}
     </main>
