@@ -1,10 +1,23 @@
 import { useEffect, useState, type FormEvent } from "react"
+import { Link, useParams } from "react-router-dom"
 import { apiPath } from "../../../shared/apiPaths.ts"
 import type { Student, Technologie } from "../../../shared/types.ts"
 
 const levels = [1, 2, 3, 4, 5]
 
-export function MesCompetencesPage({ userId }: { userId: string }) {
+// Admin : le même éditeur, pour un autre étudiant
+export function ModifierEtudiantPage() {
+  const { id = "" } = useParams()
+  return <MesCompetencesPage key={id} userId={id} asAdmin />
+}
+
+export function MesCompetencesPage({
+  userId,
+  asAdmin = false,
+}: {
+  userId: string
+  asAdmin?: boolean
+}) {
   const [student, setStudent] = useState<Student | null>(null)
   const [technologies, setTechnologies] = useState<Technologie[]>([])
   const [error, setError] = useState("")
@@ -19,7 +32,7 @@ export function MesCompetencesPage({ userId }: { userId: string }) {
         return res.json()
       })
       .then(setStudent)
-      .catch(() => setError("Impossible de charger vos compétences. Rechargez la page."))
+      .catch(() => setError("Impossible de charger les compétences. Rechargez la page."))
     fetch(apiPath.technologies)
       .then((res) => (res.ok ? res.json() : []))
       .then(setTechnologies)
@@ -58,7 +71,7 @@ export function MesCompetencesPage({ userId }: { userId: string }) {
   if (!student) {
     return (
       <main>
-        <h1>Mes compétences</h1>
+        <h1>{asAdmin ? "Modifier les compétences" : "Mes compétences"}</h1>
         {error ? <p role="alert">{error}</p> : <p className="muted">Chargement…</p>}
       </main>
     )
@@ -70,7 +83,14 @@ export function MesCompetencesPage({ userId }: { userId: string }) {
 
   return (
     <main>
-      <h1>Mes compétences</h1>
+      {asAdmin && (
+        <Link to={`/etudiants/${userId}`} className="back-link">
+          Retour à la fiche
+        </Link>
+      )}
+      <h1>
+        {asAdmin ? `Compétences de ${student.nickname}` : "Mes compétences"}
+      </h1>
       <p className="profile-updated">
         Niveau de 1 (débutant) à 5 (expert). Les autres étudiants voient ces
         compétences dans l'annuaire.
@@ -79,7 +99,7 @@ export function MesCompetencesPage({ userId }: { userId: string }) {
       {error && <p role="alert">{error}</p>}
 
       {student.skills.length === 0 ? (
-        <p>Vous n'avez encore aucune compétence. Ajoutez-en une ci-dessous.</p>
+        <p>Aucune compétence pour l'instant. Ajoutez-en une ci-dessous.</p>
       ) : (
         <ul className="rows">
           {student.skills.map((skill) => (
