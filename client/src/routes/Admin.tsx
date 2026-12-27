@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { apiPath } from "../../../shared/apiPaths.ts"
 import type { Technologie } from "../../../shared/types.ts"
-import { MergeTechnologies } from "../admin/MergeTechnologies.tsx"
 import { TechnologyList } from "../admin/TechnologyList.tsx"
 import { UserRoles } from "../admin/UserRoles.tsx"
 
@@ -39,10 +38,12 @@ export function AdminPage({ isSuperAdmin }: { isSuperAdmin: boolean }) {
         <TechnologyList
           technologies={technologies}
           onSaved={updateTechnology}
+          onMerged={(id) =>
+            setTechnologies(
+              (current) => current?.filter((tech) => tech.id !== id) ?? null,
+            )
+          }
         />
-      )}
-      {technologies && technologies.length >= 2 && (
-        <MergeTechnologies technologies={technologies} />
       )}
       {isSuperAdmin && <UserRoles />}
     </main>

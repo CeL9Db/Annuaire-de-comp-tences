@@ -5,12 +5,14 @@ import type { Technologie } from "../../../shared/types.ts"
 type Props = {
   technologies: Technologie[]
   onSaved: (technology: Technologie) => void
+  onMerged: (duplicateId: number) => void
 }
 
-export function TechnologyList({ technologies, onSaved }: Props) {
+export function TechnologyList({ technologies, onSaved, onMerged }: Props) {
   const [newName, setNewName] = useState("")
   const [editing, setEditing] = useState<Technologie | null>(null)
   const [editedName, setEditedName] = useState("")
+  const [mergeInto, setMergeInto] = useState("")
   const [message, setMessage] = useState("")
   const [saving, setSaving] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -18,6 +20,7 @@ export function TechnologyList({ technologies, onSaved }: Props) {
   function openRename(tech: Technologie) {
     setEditing(tech)
     setEditedName(String(tech.name))
+    setMergeInto("")
     setMessage("")
     dialog.current?.showModal()
   }
@@ -55,6 +58,39 @@ export function TechnologyList({ technologies, onSaved }: Props) {
     }
   }
 
+  async function merge(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const target = technologies.find((tech) => String(tech.id) === mergeInto)
+    if (!editing || !target) return
+    const confirmed = window.confirm(
+      `Fusionner ${editing.name} dans ${target.name} ? Les compétences seront transférées et ${editing.name} sera supprimée définitivement.`,
+    )
+    if (!confirmed) return
+
+    setSaving(true)
+    setMessage("")
+    try {
+      const response = await fetch(apiPath.admin.merge(editing.id), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ into: target.id }),
+      })
+      if (!response.ok) {
+        const data = await response.json()
+        setMessage(data.error ?? "Impossible de fusionner les technologies.")
+        return
+      }
+
+      onMerged(editing.id)
+      dialog.current?.close()
+      setMessage(`${editing.name} a été fusionnée dans ${target.name}.`)
+    } catch {
+      setMessage("Impossible de fusionner les technologies.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <section>
       <h2>Technologies</h2>
@@ -72,7 +108,9 @@ export function TechnologyList({ technologies, onSaved }: Props) {
       </form>
       {!editing && message && <p role="status">{message}</p>}
 
-      <p className="muted">Cliquez sur une technologie pour la renommer.</p>
+      <p className="muted">
+        Cliquez sur une technologie pour la renommer ou la fusionner.
+      </p>
       <ul className="tech-list">
         {technologies.map((tech) => (
           <li key={tech.id}>
@@ -106,6 +144,29 @@ export function TechnologyList({ technologies, onSaved }: Props) {
           </label>
           <button disabled={saving || !editedName.trim()}>Renommer</button>
         </form>
+        {technologies.length > 1 && (
+          <form onSubmit={merge}>
+            <label className="field">
+              C’est un doublon de
+              <select
+                value={mergeInto}
+                onChange={(event) => setMergeInto(event.target.value)}
+                disabled={saving}
+                required
+              >
+                <option value="">Choisir</option>
+                {technologies
+                  .filter((tech) => tech.id !== editing?.id)
+                  .map((tech) => (
+                    <option key={tech.id} value={tech.id}>
+                      {tech.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <button disabled={saving || !mergeInto}>Fusionner</button>
+          </form>
+        )}
         {editing && message && <p role="alert">{message}</p>}
         <button
           className="button-quiet"
