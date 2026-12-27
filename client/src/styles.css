@@ -384,6 +384,24 @@ main section {
   list-style: none;
 }
 
+details {
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--line);
+}
+
+summary {
+  cursor: pointer;
+}
+
+summary h2 {
+  display: inline;
+}
+
+details[open] summary {
+  margin-block-end: 1rem;
+}
+
 dialog {
   color: var(--text);
   background: var(--bg);
