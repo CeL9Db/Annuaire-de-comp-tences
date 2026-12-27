@@ -1,40 +1,44 @@
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import { apiPath } from "../../../shared/apiPaths.ts"
 import type { Technologie } from "../../../shared/types.ts"
 
 type Props = {
   technologies: Technologie[]
   onSaved: (technology: Technologie) => void
+  onMerged: (duplicateId: number) => void
 }
 
-export function TechnologyList({ technologies, onSaved }: Props) {
-  const [selectedId, setSelectedId] = useState("")
-  const [name, setName] = useState("")
+export function TechnologyList({ technologies, onSaved, onMerged }: Props) {
+  const [newName, setNewName] = useState("")
+  const [editing, setEditing] = useState<Technologie | null>(null)
+  const [editedName, setEditedName] = useState("")
+  const [mergeInto, setMergeInto] = useState("")
   const [message, setMessage] = useState("")
   const [saving, setSaving] = useState(false)
-  const editing = selectedId !== ""
+  const dialog = useRef<HTMLDialogElement>(null)
 
-  function selectTechnology(id: string) {
-    setSelectedId(id)
-    const technology = technologies.find((tech) => String(tech.id) === id)
-    setName(String(technology?.name ?? ""))
+  function openRename(tech: Technologie) {
+    setEditing(tech)
+    setEditedName(String(tech.name))
+    setMergeInto("")
     setMessage("")
+    dialog.current?.showModal()
   }
 
-  async function saveTechnology(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSaving(true)
     setMessage("")
 
     try {
       const url = editing
-        ? apiPath.admin.technology(selectedId)
+        ? apiPath.admin.technology(editing.id)
         : apiPath.admin.technologies
 
       const response = await fetch(url, {
         method: editing ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim() }),
+        body: JSON.stringify({ name: (editing ? editedName : newName).trim() }),
       })
 
       const data = await response.json()
@@ -44,7 +48,8 @@ export function TechnologyList({ technologies, onSaved }: Props) {
       }
 
       onSaved(data)
-      setName(editing ? data.name : "")
+      if (editing) dialog.current?.close()
+      else setNewName("")
       setMessage(editing ? "Technologie renommée." : "Technologie ajoutée.")
     } catch {
       setMessage("Impossible d’enregistrer la technologie.")
@@ -53,46 +58,127 @@ export function TechnologyList({ technologies, onSaved }: Props) {
     }
   }
 
+  async function merge(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const target = technologies.find((tech) => String(tech.id) === mergeInto)
+    if (!editing || !target) return
+    const confirmed = window.confirm(
+      `Fusionner ${editing.name} dans ${target.name} ? Les compétences seront transférées et ${editing.name} sera supprimée définitivement.`,
+    )
+    if (!confirmed) return
+
+    setSaving(true)
+    setMessage("")
+    try {
+      const response = await fetch(apiPath.admin.merge(editing.id), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ into: target.id }),
+      })
+      if (!response.ok) {
+        const data = await response.json()
+        setMessage(data.error ?? "Impossible de fusionner les technologies.")
+        return
+      }
+
+      onMerged(editing.id)
+      dialog.current?.close()
+      setMessage(`${editing.name} a été fusionnée dans ${target.name}.`)
+    } catch {
+      setMessage("Impossible de fusionner les technologies.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <section>
       <h2>Technologies</h2>
-      <ul className="rows">
-        {technologies.map((tech) => (
-          <li key={tech.id}>{tech.name}</li>
-        ))}
-      </ul>
-
-      <form onSubmit={saveTechnology}>
+      <form onSubmit={save}>
         <label className="field">
-          Technologie
-          <select
-            value={selectedId}
-            onChange={(event) => selectTechnology(event.target.value)}
-            disabled={saving}
-          >
-            <option value="">Nouvelle technologie</option>
-            {technologies.map((tech) => (
-              <option key={tech.id} value={tech.id}>
-                {tech.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          Nom
+          Nouvelle technologie
           <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
+            value={newName}
+            onChange={(event) => setNewName(event.target.value)}
             disabled={saving}
             required
           />
         </label>
-        <button disabled={saving || !name.trim()}>
-          {editing ? "Renommer" : "Ajouter"}
-        </button>
+        <button disabled={saving || !newName.trim()}>Ajouter</button>
       </form>
+      {!editing && message && <p role="status">{message}</p>}
 
-      {message && <p role="status">{message}</p>}
+      <p className="muted">
+        Cliquez sur une technologie pour la renommer ou la fusionner.
+      </p>
+      <ul className="tech-list">
+        {technologies.map((tech) => (
+          <li key={tech.id}>
+            <button
+              className="button-quiet"
+              aria-haspopup="dialog"
+              onClick={() => openRename(tech)}
+            >
+              {tech.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <dialog
+        ref={dialog}
+        aria-labelledby="tech-title"
+        onCancel={() => setMessage("")}
+        onClose={() => setEditing(null)}
+      >
+        <h2 id="tech-title">{editing?.name}</h2>
+        <form onSubmit={save}>
+          <label className="field">
+            Nom
+            <input
+              value={editedName}
+              onChange={(event) => setEditedName(event.target.value)}
+              disabled={saving}
+              required
+            />
+          </label>
+          <button disabled={saving || !editedName.trim()}>Renommer</button>
+        </form>
+        {technologies.length > 1 && (
+          <form onSubmit={merge}>
+            <label className="field">
+              C’est un doublon de
+              <select
+                value={mergeInto}
+                onChange={(event) => setMergeInto(event.target.value)}
+                disabled={saving}
+                required
+              >
+                <option value="">Choisir</option>
+                {technologies
+                  .filter((tech) => tech.id !== editing?.id)
+                  .map((tech) => (
+                    <option key={tech.id} value={tech.id}>
+                      {tech.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <button disabled={saving || !mergeInto}>Fusionner</button>
+          </form>
+        )}
+        {editing && message && <p role="alert">{message}</p>}
+        <button
+          className="button-quiet"
+          disabled={saving}
+          onClick={() => {
+            setMessage("")
+            dialog.current?.close()
+          }}
+        >
+          Annuler
+        </button>
+      </dialog>
     </section>
   )
 }

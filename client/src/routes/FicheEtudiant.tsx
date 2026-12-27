@@ -80,8 +80,11 @@ export function FicheEtudiantPage({isAdmin}: {isAdmin: boolean}) {
         </ul>
       )}
       {isAdmin && (
-        <p>
-          <button onClick={disconnect}>Déconnecter</button>
+        <p className="row-actions">
+          <Link to={`/etudiants/${student.id}/modifier`} className="button">
+            Modifier les compétences
+          </Link>
+          <button className="button-quiet" onClick={disconnect}>Déconnecter</button>
         </p>
       )}
       {adminMsg && <p role="status">{adminMsg}</p>}

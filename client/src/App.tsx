@@ -8,7 +8,10 @@ import type { User } from "../../shared/types.ts"
 import { AdminPage } from "./routes/Admin.tsx"
 import { AnnuairePage } from "./routes/Annuaire.tsx"
 import { FicheEtudiantPage } from "./routes/FicheEtudiant.tsx"
-import { MesCompetencesPage } from "./routes/MesCompetences.tsx"
+import {
+  MesCompetencesPage,
+  ModifierEtudiantPage,
+} from "./routes/MesCompetences.tsx"
 
 export function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -46,9 +49,6 @@ export function App() {
         </Link>
 
         <nav className="site-nav">
-          <NavLink to="/" end>
-            Accueil
-          </NavLink>
           <NavLink to="/annuaire">Annuaire</NavLink>
           {user && <NavLink to="/mes-competences">Modifier</NavLink>}
           {isAdmin && <NavLink to="/admin">Administration</NavLink>}
@@ -92,6 +92,10 @@ export function App() {
         <Route
           path="/etudiants/:id"
           element={<FicheEtudiantPage isAdmin={isAdmin} />}
+        />
+        <Route
+          path="/etudiants/:id/modifier"
+          element={isAdmin ? <ModifierEtudiantPage /> : protectedPageFallback}
         />
 
         <Route

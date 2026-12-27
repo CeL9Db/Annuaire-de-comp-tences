@@ -51,8 +51,10 @@ export function UserRoles() {
   }
 
   return (
-    <section>
-      <h2>Gestion des rôles</h2>
+    <details>
+      <summary>
+        <h2>Gestion des rôles</h2>
+      </summary>
       {error && <p role="alert">{error}</p>}
       {!users && !error && <p>Chargement…</p>}
       {users && (
@@ -77,6 +79,6 @@ export function UserRoles() {
           ))}
         </ul>
       )}
-    </section>
+    </details>
   )
 }
