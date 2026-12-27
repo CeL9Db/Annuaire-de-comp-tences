@@ -49,9 +49,6 @@ export function App() {
         </Link>
 
         <nav className="site-nav">
-          <NavLink to="/" end>
-            Accueil
-          </NavLink>
           <NavLink to="/annuaire">Annuaire</NavLink>
           {user && <NavLink to="/mes-competences">Modifier</NavLink>}
           {isAdmin && <NavLink to="/admin">Administration</NavLink>}
