@@ -118,7 +118,7 @@ Dans `.env` :
 | ------------------- | ---------------------------------------------------------------------------------------------- |
 | `DISCORD_BOT_TOKEN` | Developer Portal → l'application → **Bot** → _Reset Token_                                     |
 | `DISCORD_GUILD_ID`  | ID du serveur de test (Discord → Mode développeur → clic droit sur le serveur → _Copier l'ID_) |
-| `BOT_PREFIX`        | Trigramme du groupe (`abc` → `/abc-skills`). Vide : `/skills`                                  |
+| `BOT_PREFIX`        | Trigramme du groupe, obligatoire (`dvd` → `/dvd-skills`)                                       |
 
 `DISCORD_CLIENT_ID` est celui de la connexion OAuth2 (même application).
 
@@ -132,13 +132,13 @@ npm run -w server bot          # démarre le bot
 
 ### Commandes
 
-Avec un préfixe, chaque commande devient `/<trigramme>-skills`, `/<trigramme>-set`.
+Chaque commande est préfixée par `BOT_PREFIX` : `/dvd-skills`, `/dvd-set`.
 
-| Commande          | Paramètres                                                              | Effet                                                                       |
-| ----------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `/skills student` | `student` (obligatoire, autocomplété) : étudiant inscrit                | Compétences de l'étudiant et date de dernière mise à jour                   |
-| `/skills tech`    | `technology` (obligatoire, autocomplété), `min_level` (1-5, facultatif) | Étudiants qui maîtrisent la technologie, au niveau minimal donné            |
-| `/set`            | `technology` (obligatoire, autocomplété), `level` (1-5, obligatoire)    | Définit son propre niveau dans la technologie (réponse visible de soi seul) |
+| Commande              | Paramètres                                                              | Effet                                                                       |
+| --------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `/dvd-skills student` | `student` (obligatoire, autocomplété) : étudiant inscrit                | Compétences de l'étudiant et date de dernière mise à jour                   |
+| `/dvd-skills tech`    | `technology` (obligatoire, autocomplété), `min_level` (1-5, facultatif) | Étudiants qui maîtrisent la technologie, au niveau minimal donné            |
+| `/dvd-set`            | `technology` (obligatoire, autocomplété), `level` (1-5, obligatoire)    | Définit son propre niveau dans la technologie (réponse visible de soi seul) |
 
 ### Session
 
