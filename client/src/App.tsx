@@ -91,7 +91,7 @@ export function App() {
         <Route path="/annuaire" element={<AnnuairePage />} />
         <Route
           path="/etudiants/:id"
-          element={<FicheEtudiantPage isAdmin={isAdmin} />}
+          element={<FicheEtudiantPage isAdmin={isAdmin} userId={user?.id} />}
         />
         <Route
           path="/etudiants/:id/modifier"

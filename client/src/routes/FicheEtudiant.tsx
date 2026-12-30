@@ -4,7 +4,13 @@ import { apiPath } from "../../../shared/apiPaths"
 import type { Student } from "../../../shared/types"
 import { LevelMeter } from "../components/LevelMeter"
 
-export function FicheEtudiantPage({isAdmin}: {isAdmin: boolean}) {
+export function FicheEtudiantPage({
+  isAdmin,
+  userId,
+}: {
+  isAdmin: boolean
+  userId?: string // l'utilisateur connecté
+}) {
   const { id } = useParams()
   const [student, setStudent] = useState<Student | null>(null)
   const [err, setError] = useState("")
@@ -84,7 +90,11 @@ export function FicheEtudiantPage({isAdmin}: {isAdmin: boolean}) {
           <Link to={`/etudiants/${student.id}/modifier`} className="button">
             Modifier les compétences
           </Link>
-          <button className="button-quiet" onClick={disconnect}>Déconnecter</button>
+          {student.id !== userId && (
+            <button className="button-quiet" onClick={disconnect}>
+              Déconnecter
+            </button>
+          )}
         </p>
       )}
       {adminMsg && <p role="status">{adminMsg}</p>}
