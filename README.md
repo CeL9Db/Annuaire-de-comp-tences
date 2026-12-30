@@ -147,3 +147,33 @@ Chaque commande est préfixée par `BOT_PREFIX` : `/dvd-skills`, `/dvd-set`.
 sur tous ses navigateurs. Si le token a expiré ou a été supprimé (déconnexion
 par l'utilisateur ou par un administrateur), le bot refuse la commande et
 renvoie le lien de connexion. Les commandes de consultation sont publiques.
+
+## Déploiement sur Hostinger
+
+Le ZIP de déploiement contient le client déjà compilé dans `client/dist`.
+Dans hPanel, ajouter une application Node.js distincte et importer le ZIP.
+
+| Paramètre | Valeur |
+| --- | --- |
+| Runtime | Node.js 24.x |
+| Framework preset | Other |
+| Gestionnaire de paquets | npm |
+| Racine | `./` |
+| Build command | None |
+| Output directory | Laisser vide |
+| Entry file | `index.js` |
+
+Dans les variables d’environnement de l’application, renseigner
+`DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`,
+`SHEET_ID` et `GOOGLE_KEY_JSON`. La dernière variable contient le JSON
+complet du compte de service sur une seule ligne. Garder les séquences
+`\n` de la valeur `private_key`. Les valeurs réelles restent dans hPanel.
+
+`DISCORD_REDIRECT_URI` doit correspondre à l’URL HTTPS de ce déploiement
+suivie de `/auth/callback`. Ajouter la même URL dans Discord Developer Portal,
+sous **OAuth2 → Redirects**. Le serveur lit le port fourni par l’hébergement.
+
+Pour reconstruire après une modification du client, faire `npm ci` puis
+`npm run build` avant de refaire le ZIP. Pour vérifier le démarrage localement,
+renseigner `.env` et lancer `npm start`. Le bot Discord s’exécute dans son
+propre processus.

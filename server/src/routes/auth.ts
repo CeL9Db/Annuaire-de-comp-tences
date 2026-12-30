@@ -7,6 +7,7 @@ import { SESSION_COOKIE } from "../constants.ts"
 import { apiPath } from "../../../shared/apiPaths.ts"
 
 const router = Router()
+const secureCookies = config.discordRedirectUri.startsWith("https://")
 
 router.get(apiPath.auth.login, (_req, res) => {
   // random state per login, checked in /callback (CSRF protection)
@@ -14,6 +15,7 @@ router.get(apiPath.auth.login, (_req, res) => {
   res.cookie("oauth_state", state, {
     httpOnly: true,
     sameSite: "lax",
+    secure: secureCookies,
     maxAge: 5 * 60 * 1000,
   })
 
@@ -68,6 +70,7 @@ router.get(apiPath.auth.callback, async (req, res) => {
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
+    secure: secureCookies,
     expires,
   })
   res.redirect("/")

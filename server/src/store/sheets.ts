@@ -2,7 +2,19 @@ import { readFileSync } from "node:fs"
 import { google } from "googleapis"
 import { config } from "../config.ts"
 
-const key = JSON.parse(readFileSync(config.googleKeyFile, "utf8"))
+const keyJson = config.googleKeyFile
+  ? readFileSync(config.googleKeyFile, "utf8")
+  : config.googleKeyJson
+
+function readGoogleKey() {
+  try {
+    return JSON.parse(keyJson ?? "")
+  } catch {
+    throw new Error("Invalid Google service account JSON")
+  }
+}
+
+const key = readGoogleKey()
 
 const auth = new google.auth.JWT({
   email: key.client_email,

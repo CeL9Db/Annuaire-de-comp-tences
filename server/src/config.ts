@@ -12,11 +12,10 @@ export const config = {
   discordClientId: required("DISCORD_CLIENT_ID"),
   discordClientSecret: required("DISCORD_CLIENT_SECRET"),
   discordRedirectUri: required("DISCORD_REDIRECT_URI"),
-  // relative to the project root, whatever folder node runs from
-  googleKeyFile: path.resolve(
-    import.meta.dirname,
-    "../..",
-    required("GOOGLE_KEY_FILE"),
-  ),
+  googleKeyJson: process.env.GOOGLE_KEY_JSON,
+  // Le chemin local reste relatif à la racine du projet.
+  googleKeyFile: process.env.GOOGLE_KEY_JSON
+    ? undefined
+    : path.resolve(import.meta.dirname, "../..", required("GOOGLE_KEY_FILE")),
   sheetId: required("SHEET_ID"),
 }
