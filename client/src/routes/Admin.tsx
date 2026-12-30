@@ -38,7 +38,7 @@ export function AdminPage({ isSuperAdmin }: { isSuperAdmin: boolean }) {
         <TechnologyList
           technologies={technologies}
           onSaved={updateTechnology}
-          onMerged={(id) =>
+          onRemoved={(id) =>
             setTechnologies(
               (current) => current?.filter((tech) => tech.id !== id) ?? null,
             )

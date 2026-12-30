@@ -205,6 +205,16 @@ export async function renameTechnology(id: number, name: string) {
   })
 }
 
+// Returns false, and deletes nothing, if a student still has this technology.
+export async function deleteTechnology(id: number) {
+  const skills = await readTable<Skill>("skill", true) // the bot writes here too
+  if (skills.some((s) => s.id_technologie === id)) return false
+  await modifyTable<Technologie>("technologie", (techs) =>
+    techs.filter((t) => t.id !== id),
+  )
+  return true
+}
+
 // Moves every skill of `id` to `into`, then deletes `id`.
 // A student who has both keeps the higher level. Assumption: replace with the merge rule handed out in class.
 export async function mergeTechnology(id: number, into: number) {

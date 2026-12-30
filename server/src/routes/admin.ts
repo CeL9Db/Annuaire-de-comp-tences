@@ -5,6 +5,7 @@ import {
   deleteUserSessions,
   addTechnology,
   renameTechnology,
+  deleteTechnology,
   mergeTechnology,
   getUser,
   listUsers,
@@ -89,6 +90,30 @@ router.put(
 
     await renameTechnology(id, name)
     res.json({ id, name })
+  },
+)
+
+router.delete(
+  apiPath.admin.technology(),
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    const id = Number(req.params.id)
+
+    const techs = await listTechnologies()
+    if (!techs.find((t) => t.id === id)) {
+      res.status(404).json({ error: "Technologie introuvable" })
+      return
+    }
+
+    if (!(await deleteTechnology(id))) {
+      res.status(409).json({
+        error:
+          "Des étudiants ont cette technologie : fusionnez-la avec une autre.",
+      })
+      return
+    }
+    res.status(204).end()
   },
 )
 

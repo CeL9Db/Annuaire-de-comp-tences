@@ -24,7 +24,7 @@ Projet AAW, sujet 7, Master 1 Informatique, Université de Poitiers.
 
 **Administration**
 
-- Ajouter et renommer des technologies.
+- Ajouter et renommer des technologies ; supprimer celles qu'aucun étudiant n'utilise.
 - Fusionner deux technologies en doublon.
 - Modifier les compétences de n'importe quel étudiant, administrateurs compris.
 - Déconnecter n'importe quel utilisateur (son token de session est supprimé).

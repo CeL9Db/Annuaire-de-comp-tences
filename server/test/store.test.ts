@@ -102,6 +102,17 @@ test("mergeTechnology moves skills and keeps the higher level", async () => {
   assert.equal(bob.id_technologie, 1)
 })
 
+test("deleteTechnology refuses a technology students still have", async () => {
+  tables.technologie.push({ id: 3, name: "Typo" })
+  assert.equal(await db.deleteTechnology(2), false)
+  assert.equal(await db.deleteTechnology(3), true)
+  assert.deepEqual(
+    tables.technologie.map((t) => t.id),
+    [1, 2],
+  )
+  assert.equal(tables.skill.length, 3)
+})
+
 test("a valid session gives its user, an expired one is refused", async () => {
   const { token } = await db.createSession(BOB)
   assert.equal((await db.getSessionUser(token))?.nickname, "bob")

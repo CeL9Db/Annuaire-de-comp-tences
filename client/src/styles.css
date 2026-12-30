@@ -148,6 +148,22 @@ button:disabled {
   background: #f5f6f8;
 }
 
+/* Action définitive, à combiner avec button-quiet */
+.button-danger {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button-danger:hover {
+    background: color-mix(in oklch, var(--red) 8%, transparent);
+  }
+}
+
+.button-danger:active {
+  background: color-mix(in oklch, var(--red) 16%, transparent);
+}
+
 input,
 select {
   font: inherit;

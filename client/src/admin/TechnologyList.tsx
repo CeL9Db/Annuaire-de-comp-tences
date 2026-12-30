@@ -5,10 +5,10 @@ import type { Technologie } from "../../../shared/types.ts"
 type Props = {
   technologies: Technologie[]
   onSaved: (technology: Technologie) => void
-  onMerged: (duplicateId: number) => void
+  onRemoved: (id: number) => void // merged or deleted
 }
 
-export function TechnologyList({ technologies, onSaved, onMerged }: Props) {
+export function TechnologyList({ technologies, onSaved, onRemoved }: Props) {
   const [newName, setNewName] = useState("")
   const [editing, setEditing] = useState<Technologie | null>(null)
   const [editedName, setEditedName] = useState("")
@@ -81,11 +81,37 @@ export function TechnologyList({ technologies, onSaved, onMerged }: Props) {
         return
       }
 
-      onMerged(editing.id)
+      onRemoved(editing.id)
       dialog.current?.close()
       setMessage(`${editing.name} a été fusionnée dans ${target.name}.`)
     } catch {
       setMessage("Impossible de fusionner les technologies.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function remove() {
+    if (!editing) return
+    if (!window.confirm(`Supprimer ${editing.name} définitivement ?`)) return
+
+    setSaving(true)
+    setMessage("")
+    try {
+      const response = await fetch(apiPath.admin.technology(editing.id), {
+        method: "DELETE",
+      })
+      if (!response.ok) {
+        const data = await response.json()
+        setMessage(data.error ?? "Impossible de supprimer la technologie.")
+        return
+      }
+
+      onRemoved(editing.id)
+      dialog.current?.close()
+      setMessage(`${editing.name} a été supprimée.`)
+    } catch {
+      setMessage("Impossible de supprimer la technologie.")
     } finally {
       setSaving(false)
     }
@@ -109,7 +135,8 @@ export function TechnologyList({ technologies, onSaved, onMerged }: Props) {
       {!editing && message && <p role="status">{message}</p>}
 
       <p className="muted">
-        Cliquez sur une technologie pour la renommer ou la fusionner.
+        Cliquez sur une technologie pour la renommer, la fusionner ou la
+        supprimer.
       </p>
       <ul className="tech-list">
         {technologies.map((tech) => (
@@ -168,16 +195,25 @@ export function TechnologyList({ technologies, onSaved, onMerged }: Props) {
           </form>
         )}
         {editing && message && <p role="alert">{message}</p>}
-        <button
-          className="button-quiet"
-          disabled={saving}
-          onClick={() => {
-            setMessage("")
-            dialog.current?.close()
-          }}
-        >
-          Annuler
-        </button>
+        <p className="row-actions">
+          <button
+            className="button-quiet button-danger"
+            disabled={saving}
+            onClick={remove}
+          >
+            Supprimer
+          </button>
+          <button
+            className="button-quiet"
+            disabled={saving}
+            onClick={() => {
+              setMessage("")
+              dialog.current?.close()
+            }}
+          >
+            Annuler
+          </button>
+        </p>
       </dialog>
     </section>
   )
