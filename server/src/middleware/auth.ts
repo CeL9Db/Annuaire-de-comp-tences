@@ -22,13 +22,6 @@ export async function requireAuth(
 export const isAdmin = (user: User) =>
   user.id_role === ROLE.ADMIN || user.id_role === ROLE.SUPER_ADMIN
 
-export function canManageUser(actor: User, target: User) {
-  return (
-    actor.id_role === ROLE.SUPER_ADMIN ||
-    (actor.id_role === ROLE.ADMIN && target.id_role === ROLE.STUDENT)
-  )
-}
-
 // Use after requireAuth.
 export function requireAdmin(_req: Request, res: Response, next: NextFunction) {
   if (!isAdmin(res.locals.user)) {

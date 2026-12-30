@@ -11,8 +11,9 @@ import {
   setUserRole
 } from "../store/index.ts"
 import {
-  requireAuth, requireAdmin,
-  canManageUser, requireSuperAdmin
+  requireAuth,
+  requireAdmin,
+  requireSuperAdmin,
 } from "../middleware/auth.ts"
 import { apiPath } from "../../../shared/apiPaths.ts"
 import { ROLE } from "../../../shared/constants.ts"
@@ -27,10 +28,6 @@ router.delete(
     const target = await getUser(req.params.userId)
     if (!target) {
       res.status(404).json({ error: "Utilisateur introuvable" })
-      return
-    }
-    if (!canManageUser(res.locals.user, target)) {
-      res.status(403).json({ error: "Action réservée au super-administrateur" })
       return
     }
     await deleteUserSessions(req.params.userId)

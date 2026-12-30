@@ -26,8 +26,8 @@ Projet AAW, sujet 7, Master 1 Informatique, Université de Poitiers.
 
 - Ajouter et renommer des technologies.
 - Fusionner deux technologies en doublon.
-- Modifier les compétences de n'importe quel étudiant.
-- Déconnecter un utilisateur (son token de session est supprimé).
+- Modifier les compétences de n'importe quel étudiant, administrateurs compris.
+- Déconnecter n'importe quel utilisateur (son token de session est supprimé).
 - Super-administrateur : nommer ou retirer des administrateurs.
 
 **Bot Discord** : voir [Commandes du bot](#commandes-du-bot).
