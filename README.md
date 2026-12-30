@@ -4,13 +4,14 @@ Application web et bot Discord qui recensent les compétences techniques de la
 promo : qui maîtrise quelle technologie, et à quel niveau (de 1 à 5).
 Projet AAW, sujet 7, Master 1 Informatique, Université de Poitiers.
 
-**Groupe :** ___ · **Trigramme :** `___`
+**Groupe :** DVD · **Trigramme :** `dvd`
 
-| Membre | Partie principale |
-| ------ | ----------------- |
-| ___    | Serveur, connexion Discord |
-| ___    | Données (Google Sheets) et site (React) |
-| ___    | Bot Discord |
+| Membre             | Partie principale          |
+| ------------------ | -------------------------- |
+| Dmytro Honcharenko | Serveur, connexion Discord |
+| Dmytro Honcharenko | Bot Discord                |
+| Vladyslav Rybak    | Données (Google Sheets)    |
+| Dmytro Stremskyi   | Site (React)               |
 
 ## Fonctionnalités
 
