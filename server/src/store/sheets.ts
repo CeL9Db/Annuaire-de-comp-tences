@@ -40,9 +40,10 @@ async function getTable(name: string) {
 const CACHE_MS = 10_000
 const cache = new Map<string, { time: number; rows: any[] }>()
 
-export async function readTable<T>(name: string): Promise<T[]> {
+// fresh: skip the cache, to see at once what the other process (site or bot) wrote
+export async function readTable<T>(name: string, fresh = false): Promise<T[]> {
   const cached = cache.get(name)
-  if (cached && Date.now() - cached.time < CACHE_MS) {
+  if (!fresh && cached && Date.now() - cached.time < CACHE_MS) {
     return cached.rows
   }
   const { rows } = await getTable(name)

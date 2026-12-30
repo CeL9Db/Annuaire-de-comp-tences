@@ -1,6 +1,6 @@
 import { Router } from "express"
 import crypto from "node:crypto"
-import { addUserIfMissing, createSession, deleteSession } from "../store/index.ts"
+import { addUserIfMissing, createSession, logout } from "../store/index.ts"
 import { requireAuth } from "../middleware/auth.ts"
 import { config } from "../config.ts"
 import { SESSION_COOKIE } from "../constants.ts"
@@ -78,8 +78,7 @@ router.get(apiPath.auth.me, requireAuth, (_req, res) => {
 })
 
 router.post(apiPath.auth.logout, async (req, res) => {
-  const token = req.cookies[SESSION_COOKIE]
-  if (token) await deleteSession(token)
+  await logout(req.cookies[SESSION_COOKIE])
   res.clearCookie(SESSION_COOKIE)
   res.status(204).end()
 })

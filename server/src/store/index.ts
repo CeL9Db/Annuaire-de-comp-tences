@@ -1,4 +1,4 @@
-// What the app does with the sheet. Shared by the API routes and (later) the Discord bot.
+// What the app does with the sheet. Shared by the API routes and the Discord bot.
 import crypto from "node:crypto"
 import { readTable, modifyTable } from "./sheets.ts"
 import { serialToDate, dateToSerial } from "./dates.ts"
@@ -44,8 +44,8 @@ export async function setUserRole(
   return user
 }
 
-export async function getUser(id: string) {
-  const users = await readTable<User>("user")
+export async function getUser(id: string, fresh = false) {
+  const users = await readTable<User>("user", fresh)
   return users.find((u) => u.id === id)
 }
 
@@ -58,52 +58,50 @@ export async function addUserIfMissing(id: string, nickname: string) {
   })
 }
 
+// A missing or unreadable date counts as expired.
+const isValid = (session: Session) =>
+  serialToDate(session.date_expire) > new Date()
+
+// Also removes the expired sessions, which nobody will use again.
 export async function createSession(id_user: string) {
   const token = crypto.randomBytes(32).toString("hex")
   const expires = new Date(Date.now() + config.sessionHours * 3_600_000)
   await modifyTable<Session>("session", (sessions) => {
-    sessions.push({ token, date_expire: dateToSerial(expires), id_user })
-    return sessions
+    const valid = sessions.filter(isValid)
+    valid.push({ token, date_expire: dateToSerial(expires), id_user })
+    return valid
   })
   return { token, expires }
 }
 
-// The user behind a token, or undefined if the token is unknown or expired (an expired one is deleted).
+// The user behind a token, or undefined if the token is unknown or expired.
 export async function getSessionUser(token: string | undefined) {
   if (!token) return undefined
 
   const sessions = await readTable<Session>("session")
   const session = sessions.find((s) => s.token === token)
-  if (!session) return undefined
-
-  const expired = serialToDate(session.date_expire) <= new Date()
-  if (expired) {
-    await deleteSession(token)
-    return undefined
-  }
+  if (!session || !isValid(session)) return undefined
 
   return getUser(session.id_user)
 }
 
+// For the bot. The site writes sessions and users from another process, so read them fresh.
 export async function getLoggedInUser(id_user: string) {
-  const sessions = await readTable<Session>("session")
-  const now = new Date()
-  const valid = sessions.some(
-    (s) => s.id_user === id_user && serialToDate(s.date_expire) > now,
-  )
-  return valid ? getUser(id_user) : undefined
-}
-
-export async function deleteSession(token: string) {
-  await modifyTable<Session>("session", (sessions) =>
-    sessions.filter((s) => s.token !== token),
-  )
+  const sessions = await readTable<Session>("session", true)
+  const loggedIn = sessions.some((s) => s.id_user === id_user && isValid(s))
+  return loggedIn ? getUser(id_user, true) : undefined
 }
 
 export async function deleteUserSessions(id_user: string) {
   await modifyTable<Session>("session", (sessions) =>
     sessions.filter((s) => s.id_user !== id_user),
   )
+}
+
+// Ends all the user's sessions, not just this browser's: the bot accepts any valid one.
+export async function logout(token: string | undefined) {
+  const user = await getSessionUser(token)
+  if (user) await deleteUserSessions(user.id)
 }
 
 // --- directory

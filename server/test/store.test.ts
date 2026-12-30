@@ -2,10 +2,14 @@ import { test, mock, beforeEach } from "node:test"
 import assert from "node:assert/strict"
 
 let tables: Record<string, any[]> = {}
+let freshReads: string[] = []
 
 mock.module("../src/store/sheets.ts", {
   namedExports: {
-    readTable: async (name: string) => structuredClone(tables[name]),
+    readTable: async (name: string, fresh = false) => {
+      if (fresh) freshReads.push(name)
+      return structuredClone(tables[name])
+    },
     modifyTable: async (name: string, change: (rows: any[]) => any[]) => {
       tables[name] = change(structuredClone(tables[name]))
     },
@@ -22,6 +26,7 @@ const ALICE = "222222222222222222"
 const BOB = "333333333333333333"
 
 beforeEach(() => {
+  freshReads = []
   tables = {
     user: [
       { id: ALICE, nickname: "alice", id_role: 2 },
@@ -97,7 +102,7 @@ test("mergeTechnology moves skills and keeps the higher level", async () => {
   assert.equal(bob.id_technologie, 1)
 })
 
-test("a valid session gives its user, an expired one is deleted", async () => {
+test("a valid session gives its user, an expired one is refused", async () => {
   const { token } = await db.createSession(BOB)
   assert.equal((await db.getSessionUser(token))?.nickname, "bob")
 
@@ -107,10 +112,14 @@ test("a valid session gives its user, an expired one is deleted", async () => {
     id_user: ALICE,
   })
   assert.equal(await db.getSessionUser("old"), undefined)
-  assert.equal(
-    tables.session.find((s) => s.token === "old"),
-    undefined,
-  )
+})
+
+test("a session without a readable expiry date is refused", async () => {
+  tables.session.push({ token: "a", id_user: ALICE })
+  tables.session.push({ token: "b", date_expire: "abc", id_user: ALICE })
+  assert.equal(await db.getSessionUser("a"), undefined)
+  assert.equal(await db.getSessionUser("b"), undefined)
+  assert.equal(await db.getLoggedInUser(ALICE), undefined)
 })
 
 test("getLoggedInUser needs an unexpired session (bot)", async () => {
@@ -123,13 +132,42 @@ test("getLoggedInUser needs an unexpired session (bot)", async () => {
   assert.equal(await db.getLoggedInUser(BOB), undefined)
 
   await db.createSession(BOB)
+  freshReads = []
   assert.equal((await db.getLoggedInUser(BOB))?.nickname, "bob")
+  assert.deepEqual(freshReads, ["session", "user"]) // never the bot's cache
+})
+
+test("createSession removes expired sessions and keeps valid ones", async () => {
+  const { token: aliceToken } = await db.createSession(ALICE)
+  tables.session.push({
+    token: "old",
+    date_expire: dateToSerial(new Date(Date.now() - 1000)),
+    id_user: ALICE,
+  })
+  const { token: bobToken } = await db.createSession(BOB)
+  assert.deepEqual(
+    tables.session.map((s) => s.token),
+    [aliceToken, bobToken],
+  )
 })
 
 test("deleteUserSessions logs the user out", async () => {
   const { token } = await db.createSession(BOB)
   await db.deleteUserSessions(BOB)
   assert.equal(await db.getSessionUser(token), undefined)
+})
+
+test("logout ends all of the user's sessions, so the bot refuses too", async () => {
+  await db.createSession(BOB) // another browser
+  const { token } = await db.createSession(BOB)
+  await db.createSession(ALICE)
+
+  await db.logout("unknown")
+  assert.equal(tables.session.length, 3)
+
+  await db.logout(token)
+  assert.equal(await db.getLoggedInUser(BOB), undefined)
+  assert.equal((await db.getLoggedInUser(ALICE))?.nickname, "alice")
 })
 
 test("addUserIfMissing keeps the role of an existing user", async () => {

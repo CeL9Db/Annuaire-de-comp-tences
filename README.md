@@ -142,7 +142,8 @@ Chaque commande est préfixée par `BOT_PREFIX` : `/dvd-skills`, `/dvd-set`.
 
 ### Session
 
-`/set` exige une session valide en base : se connecter d'abord sur le site.
-Si le token a expiré ou a été invalidé par un administrateur, le bot refuse
-la commande et renvoie le lien de connexion. Les commandes de consultation
-sont publiques.
+`/dvd-set` exige une session valide en base : se connecter d'abord sur le site.
+« Se déconnecter » sur le site met fin à toutes les sessions de l'utilisateur,
+sur tous ses navigateurs. Si le token a expiré ou a été supprimé (déconnexion
+par l'utilisateur ou par un administrateur), le bot refuse la commande et
+renvoie le lien de connexion. Les commandes de consultation sont publiques.
