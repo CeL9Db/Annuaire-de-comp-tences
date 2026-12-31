@@ -26,6 +26,9 @@ client.once(Events.ClientReady, (c) =>
   console.log(`Bot logged in as ${c.user.tag}`),
 )
 
+// without a listener, a connection error would stop the whole process
+client.on(Events.Error, (err) => console.error("Bot error:", err))
+
 client.on(Events.InteractionCreate, async (interaction) => {
   try {
     if (interaction.isAutocomplete()) await autocomplete(interaction)
@@ -37,8 +40,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
     console.error(err)
     if (interaction.isRepliable() && !interaction.replied) {
       const content = "Erreur interne, réessayez plus tard."
-      if (interaction.deferred) await interaction.editReply(content)
-      else await interaction.reply({ content, flags: MessageFlags.Ephemeral })
+      const reply = interaction.deferred
+        ? interaction.editReply(content)
+        : interaction.reply({ content, flags: MessageFlags.Ephemeral })
+      await reply.catch(console.error) // e.g. the interaction has expired
     }
   }
 })
