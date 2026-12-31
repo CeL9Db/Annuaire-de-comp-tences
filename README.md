@@ -30,7 +30,7 @@ Projet AAW, sujet 7, Master 1 Informatique, Université de Poitiers.
 - Déconnecter n'importe quel utilisateur (son token de session est supprimé).
 - Super-administrateur : nommer ou retirer des administrateurs.
 
-**Bot Discord** : voir [Commandes du bot](#commandes-du-bot).
+**Bot Discord** : voir [Commandes du bot](#commandes).
 
 **Sécurité** : chaque connexion crée un token de session stocké dans la base,
 avec une date d'expiration. Un token expiré est refusé par le site comme par le bot.
@@ -40,7 +40,7 @@ avec une date d'expiration. Un token expiré est refusé par le site comme par l
 | Partie | Technologies |
 | ------ | ------------ |
 | Client | React 19, React Router, TypeScript, Vite |
-| Serveur | Node.js 26, Express 5, TypeScript (exécuté sans build) |
+| Serveur | Node.js 24 ou 26, Express 5, TypeScript (exécuté sans build) |
 | Données | Google Sheets via l'API Google (compte de service) |
 | Connexion | Discord OAuth2 |
 
@@ -67,7 +67,7 @@ URL et les mêmes types.
 
 ## Installation
 
-Prérequis : **Node.js 26** (le serveur exécute le TypeScript directement).
+Prérequis : **Node.js 24 ou 26** (le serveur exécute le TypeScript directement).
 Avec [fnm](https://github.com/Schniz/fnm) : `fnm install --use 26`.
 
 ```sh
@@ -83,7 +83,7 @@ y ouvrir `/` affiche `Cannot GET /`, c'est normal.
 | -------- | ---- |
 | `npm run dev` | serveur + client en mode développement |
 | `npm test` | tests du serveur |
-| `npm run test:sheets` | vérifie l'accès au Google Sheet (affiche les tables) |
+| `npm run test:sheets` | vérifie l'accès au Google Sheet (affiche le nombre de lignes par table) |
 | `npm run -w server bot:deploy` | enregistre les commandes du bot Discord |
 | `npm run -w server bot` | démarre le bot Discord |
 
@@ -104,7 +104,7 @@ Le Google Sheet a un onglet par table : `user`, `role`, `technologie`,
 - Saisir les IDs Discord au format **Texte brut**, sinon Sheets les arrondit.
 - Fuseau de la table : **UTC** (1 h de moins que Paris en hiver, 2 h en été).
 
-Vérifier l'accès : `npm run test:sheets` affiche les cinq tables.
+Vérifier l'accès : `npm run test:sheets` affiche le nombre de lignes des cinq tables.
 
 ## Bot Discord
 
