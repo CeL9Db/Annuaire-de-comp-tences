@@ -123,7 +123,7 @@ export async function listStudents() {
       skills: [],
       last_update: null,
     }
-    let lastUpdate = 0
+    let lastUpdate = user.date_update || 0 // last removal
 
     for (const skill of skills) {
       if (skill.id_user !== user.id) continue
@@ -177,12 +177,23 @@ export async function setSkill(
   })
 }
 
+// The removed row takes its date with it, so the removal is dated on the user.
 export async function deleteSkill(id_user: string, id_technologie: number) {
-  await modifyTable<Skill>("skill", (skills) =>
-    skills.filter(
+  let removed = false
+  await modifyTable<Skill>("skill", (skills) => {
+    const kept = skills.filter(
       (s) => !(s.id_user === id_user && s.id_technologie === id_technologie),
-    ),
-  )
+    )
+    removed = kept.length < skills.length
+    return kept
+  })
+  if (!removed) return
+
+  await modifyTable<User>("user", (users) => {
+    const user = users.find((u) => u.id === id_user)
+    if (user) user.date_update = dateToSerial(new Date())
+    return users
+  })
 }
 
 // --- technologies (admin)

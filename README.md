@@ -97,6 +97,8 @@ projet). Partager la table avec le `client_email` de la clé en éditeur.
 Le Google Sheet a un onglet par table : `user`, `role`, `technologie`,
 `skill`, `session`. Colonnes et types : `shared/types.ts`.
 
+- L'onglet `user` doit avoir une colonne `date_update` : elle date le dernier
+  retrait de compétence. Sans elle, un retrait ne compte pas comme mise à jour.
 - Un étudiant a un seul niveau par technologie : mettre à jour la ligne
   existante au lieu d'en ajouter une.
 - Saisir les IDs Discord au format **Texte brut**, sinon Sheets les arrondit.

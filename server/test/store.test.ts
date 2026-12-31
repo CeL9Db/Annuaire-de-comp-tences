@@ -80,6 +80,20 @@ test("deleteSkill removes only that skill", async () => {
   )
 })
 
+test("removing a skill counts as an update, even the last one", async () => {
+  const before = Date.now()
+  await db.deleteSkill(BOB, 2)
+  const bob = await db.getStudent(BOB)
+  assert.deepEqual(bob?.skills, [])
+  assert.ok(Date.parse(bob?.last_update ?? "") >= before - 1)
+})
+
+test("removing a skill the student does not have changes nothing", async () => {
+  await db.deleteSkill(BOB, 1)
+  assert.equal(tables.skill.length, 3)
+  assert.equal(tables.user[1].date_update, undefined)
+})
+
 test("mergeTechnology keeps the newer date", async () => {
   tables.skill[0].level = 5
   tables.skill[1].date_update = 46001 // lower level, but newer
