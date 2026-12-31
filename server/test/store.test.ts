@@ -80,6 +80,15 @@ test("deleteSkill removes only that skill", async () => {
   )
 })
 
+test("mergeTechnology keeps the newer date", async () => {
+  tables.skill[0].level = 5
+  tables.skill[1].date_update = 46001 // lower level, but newer
+  await db.mergeTechnology(2, 1)
+  const alice = tables.skill.find((s) => s.id_user === ALICE)
+  assert.equal(alice.level, 5)
+  assert.equal(alice.date_update, 46001)
+})
+
 test("listStudents joins tech names and finds the last update", async () => {
   tables.skill[1].date_update = 46001
   const alice = await db.getStudent(ALICE)

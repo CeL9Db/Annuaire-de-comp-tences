@@ -232,10 +232,11 @@ export async function mergeTechnology(id: number, into: number) {
       if (!existing) {
         skill.id_technologie = into
         result.push(skill)
-      } else if (skill.level > existing.level) {
-        existing.level = skill.level
+      } else {
+        // the duplicate row is dropped: keep the higher level and the newer date
+        existing.level = Math.max(existing.level, skill.level)
+        existing.date_update = Math.max(existing.date_update, skill.date_update)
       }
-      // otherwise the duplicate skill is dropped
     }
     return result
   })
