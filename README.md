@@ -108,9 +108,11 @@ Vérifier l'accès : `npm run test:sheets` affiche les cinq tables.
 
 ## Bot Discord
 
-Le bot tourne dans un processus à part du site ; il lit et écrit le même
-Google Sheet. Un seul membre du groupe le lance à la fois (un token = une
-connexion).
+Le bot lit et écrit le même Google Sheet que le site. En production, il démarre
+avec le site (`index.js`) si `DISCORD_BOT_TOKEN` est renseigné. En
+développement, `npm run dev` ne le lance pas : utiliser `npm run -w server bot`.
+Ne pas le lancer en local pendant que la version hébergée tourne, sinon les deux
+répondent aux mêmes commandes.
 
 ### Configuration
 
@@ -129,7 +131,7 @@ et `applications.commands`, puis ouvrir l'URL et choisir le serveur.
 
 ```sh
 npm run -w server bot:deploy   # enregistre les commandes (à relancer après les avoir modifiées)
-npm run -w server bot          # démarre le bot
+npm run -w server bot          # démarre le bot en local
 ```
 
 ### Commandes
@@ -167,7 +169,8 @@ Dans hPanel, ajouter une application Node.js distincte et importer le ZIP.
 
 Dans les variables d’environnement de l’application, renseigner
 `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`,
-`SHEET_ID` et `GOOGLE_KEY_JSON`. La dernière variable contient le JSON
+`SHEET_ID` et `GOOGLE_KEY_JSON`, puis, pour le bot, `DISCORD_BOT_TOKEN`,
+`DISCORD_GUILD_ID` et `BOT_PREFIX`. `GOOGLE_KEY_JSON` contient le JSON
 complet du compte de service sur une seule ligne. Garder les séquences
 `\n` de la valeur `private_key`. Les valeurs réelles restent dans hPanel.
 
@@ -177,5 +180,5 @@ sous **OAuth2 → Redirects**. Le serveur lit le port fourni par l’hébergemen
 
 Pour reconstruire après une modification du client, faire `npm ci` puis
 `npm run build` avant de refaire le ZIP. Pour vérifier le démarrage localement,
-renseigner `.env` et lancer `npm start`. Le bot Discord s’exécute dans son
-propre processus.
+renseigner `.env` et lancer `npm start` (démarre aussi le bot). Les journaux
+affichent `Bot logged in as …` quand le bot est connecté.

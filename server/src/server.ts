@@ -26,6 +26,16 @@ if (process.env.NODE_ENV === "production") {
   app.get("/{*path}", (_req, res) => {
     res.sendFile("index.html", { root: clientDist })
   })
+
+  // Hosted: the bot runs in this process, so site and bot share one write queue.
+  // In dev it is started apart (npm run -w server bot). A bot failure must not stop the site.
+  if (process.env.DISCORD_BOT_TOKEN) {
+    import("./bot/index.ts").catch((err) =>
+      console.error("Bot not started:", err),
+    )
+  } else {
+    console.warn("Bot not started: DISCORD_BOT_TOKEN is missing")
+  }
 }
 
 app.listen(config.port, () =>
