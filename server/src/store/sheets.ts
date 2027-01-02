@@ -63,6 +63,52 @@ export async function readTable<T>(name: string, fresh = false): Promise<T[]> {
   return rows as T[]
 }
 
+const tabIds = new Map<string, number>()
+
+async function getTabId(name: string) {
+  if (!tabIds.has(name)) {
+    const res = await sheets.spreadsheets.get({
+      spreadsheetId: config.sheetId,
+      fields: "sheets.properties(sheetId,title)",
+    })
+    for (const { properties } of res.data.sheets ?? []) {
+      if (properties?.title && properties.sheetId != null) {
+        tabIds.set(properties.title, properties.sheetId)
+      }
+    }
+  }
+  return tabIds.get(name)
+}
+
+async function formatDates(name: string, header: string[]) {
+  const col = header.findIndex((title) => title.startsWith("date_"))
+  if (col === -1) return
+
+  const sheetId = await getTabId(name)
+  if (sheetId === undefined) return // without an id, Google would format the first tab
+
+  const numberFormat = { type: "DATE_TIME", pattern: "dd/MM/yyyy HH:mm:ss" }
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: config.sheetId,
+    requestBody: {
+      requests: [
+        {
+          repeatCell: {
+            range: {
+              sheetId,
+              startRowIndex: 1,
+              startColumnIndex: col,
+              endColumnIndex: col + 1,
+            },
+            cell: { userEnteredFormat: { numberFormat } },
+            fields: "userEnteredFormat.numberFormat",
+          },
+        },
+      ],
+    },
+  })
+}
+
 // Reads the tab (never from the cache), lets `change` edit the rows, and writes them all back in one call.
 async function writeTable<T>(name: string, change: (rows: T[]) => T[]) {
   const { header, rows } = await getTable(name)
@@ -86,6 +132,10 @@ async function writeTable<T>(name: string, change: (rows: T[]) => T[]) {
     requestBody: { values },
   })
   cache.delete(name)
+
+  await formatDates(name, header).catch((err) =>
+    console.error(`Could not format the dates of "${name}":`, err.message),
+  )
 }
 
 // Writes run one after another, so two requests never overwrite each other's changes.
